@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HACKR_ Admin Panel</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Courier New', monospace;
+      background: #0a0a0f;
+      color: #e0e0e0;
+      min-height: 100vh;
+    }
+    .header {
+      background: linear-gradient(135deg, #1a0a30, #0a0a1a);
+      border-bottom: 1px solid rgba(0,255,65,0.2);
+      padding: 20px 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .header h1 {
+      color: #00ff41;
+      font-size: 24px;
+      letter-spacing: 3px;
+      text-shadow: 0 0 10px rgba(0,255,65,0.5);
+    }
+    .header .subtitle { color: #888; font-size: 12px; margin-top: 4px; }
+    .login-section {
+      max-width: 400px;
+      margin: 100px auto;
+      background: #12121a;
+      border: 1px solid rgba(0,255,65,0.15);
+      border-radius: 12px;
+      padding: 32px;
+    }
+    .login-section h2 { color: #00ff41; margin-bottom: 20px; text-align: center; }
+    .input-group { margin-bottom: 16px; }
+    .input-group label {
+      display: block;
+      color: #888;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+    }
+    .input-group input {
+      width: 100%;
+      padding: 10px 14px;
+      background: #0a0a0f;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 8px;
+      color: #e0e0e0;
+      font-family: 'Courier New', monospace;
+      font-size: 14px;
+    }
+    .input-group input:focus { outline: none; border-color: #00ff41; }
+    .btn {
+      width: 100%;
+      padding: 12px;
+      background: #00ff41;
+      color: #0a0a0f;
+      border: none;
+      border-radius: 8px;
+      font-family: 'Courier New', monospace;
+      font-weight: bold;
+      font-size: 14px;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+    .btn:hover { background: #00cc33; }
+    .btn:disabled { background: #333; color: #666; cursor: not-allowed; }
+    .content { padding: 24px 32px; display: none; }
+    .stats-row {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .stat-card {
+      flex: 1;
+      min-width: 150px;
+      background: #12121a;
+      border: 1px solid rgba(255,255,255,0.05);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .stat-card .label { color: #888; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; }
+    .stat-card .value { color: #00ff41; font-size: 28px; font-weight: bold; margin-top: 4px; }
+    .filters {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .filter-btn {
+      padding: 8px 16px;
+      background: #12121a;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 20px;
+      color: #888;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .filter-btn.active { border-color: #00ff41; color: #00ff41; background: rgba(0,255,65,0.08); }
+    .filter-btn:hover { border-color: #00ff41; }
+    .feedback-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #12121a;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .feedback-table th {
+      background: #1a1a2a;
+      color: #888;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+    }
+    .feedback-table td {
+      padding: 12px 16px;
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+      font-size: 13px;
+      vertical-align: top;
+    }
+    .feedback-table tr:hover td { background: rgba(0,255,65,0.03); }
+    .status-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: bold;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .status-new { background: rgba(0,200,255,0.15); color: #00c8ff; }
+    .status-read { background: rgba(255,200,0,0.15); color: #ffc800; }
+    .status-resolved { background: rgba(0,255,65,0.15); color: #00ff41; }
+    .status-dismissed { background: rgba(255,255,255,0.08); color: #666; }
+    .msg-preview { max-width: 300px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .msg-preview:hover { white-space: normal; cursor: pointer; }
+    .action-btn {
+      padding: 4px 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(255,255,255,0.1);
+      background: transparent;
+      color: #888;
+      font-family: 'Courier New', monospace;
+      font-size: 11px;
+      cursor: pointer;
+      margin: 2px;
+    }
+    .action-btn:hover { border-color: #00ff41; color: #00ff41; }
+    .empty-state { text-align: center; padding: 60px; color: #555; }
+    .refresh-btn {
+      padding: 8px 16px;
+      background: transparent;
+      border: 1px solid rgba(0,255,65,0.3);
+      border-radius: 8px;
+      color: #00ff41;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .refresh-btn:hover { background: rgba(0,255,65,0.08); }
+    .error { color: #ff4444; text-align: center; margin-top: 12px; font-size: 13px; }
+  </style>
+</head>
+<body>
+
+  <!-- Login -->
+  <div id="loginSection" class="login-section">
+    <h2>HACKR_ Admin</h2>
+    <div class="input-group">
+      <label>Supabase URL</label>
+      <input type="text" id="supaUrl" placeholder="https://xxx.supabase.co" />
+    </div>
+    <div class="input-group">
+      <label>Service Role Key</label>
+      <input type="password" id="supaKey" placeholder="eyJ..." />
+    </div>
+    <button class="btn" onclick="login()">Connect</button>
+    <div id="loginError" class="error"></div>
+  </div>
+
+  <!-- Main Content -->
+  <div id="mainContent" class="content">
+    <div class="header">
+      <div>
+        <h1>HACKR_ ADMIN</h1>
+        <div class="subtitle">Feedback Management Panel</div>
+      </div>
+      <button class="refresh-btn" onclick="loadFeedback()">&#8635; Refresh</button>
+    </div>
+
+    <div style="padding: 24px 0;">
+      <div class="stats-row" id="statsRow">
+        <div class="stat-card"><div class="label">Total</div><div class="value" id="statTotal">-</div></div>
+        <div class="stat-card"><div class="label">New</div><div class="value" id="statNew">-</div></div>
+        <div class="stat-card"><div class="label">Read</div><div class="value" id="statRead">-</div></div>
+        <div class="stat-card"><div class="label">Resolved</div><div class="value" id="statResolved">-</div></div>
+      </div>
+
+      <div class="filters">
+        <button class="filter-btn active" data-filter="all" onclick="setFilter('all', this)">All</button>
+        <button class="filter-btn" data-filter="new" onclick="setFilter('new', this)">New</button>
+        <button class="filter-btn" data-filter="read" onclick="setFilter('read', this)">Read</button>
+        <button class="filter-btn" data-filter="resolved" onclick="setFilter('resolved', this)">Resolved</button>
+        <button class="filter-btn" data-filter="dismissed" onclick="setFilter('dismissed', this)">Dismissed</button>
+      </div>
+
+      <table class="feedback-table" id="feedbackTable">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>User</th>
+            <th>Subject</th>
+            <th>Message</th>
+            <th>Device</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="feedbackBody"></tbody>
+      </table>
+      <div id="emptyState" class="empty-state" style="display:none;">No feedback found.</div>
+    </div>
+  </div>
+
+  <script>
+    let supabaseUrl = '';
+    let supabaseKey = '';
+    let currentFilter = 'all';
+    let allFeedback = [];
+
+    // Try to restore saved credentials
+    const saved = localStorage.getItem('hackr_admin');
+    if (saved) {
+      try {
+        const { url, key } = JSON.parse(saved);
+        if (url && key) {
+          supabaseUrl = url;
+          supabaseKey = key;
+          document.getElementById('loginSection').style.display = 'none';
+          document.getElementById('mainContent').style.display = 'block';
+          loadFeedback();
+        }
+      } catch {}
+    }
+
+    async function login() {
+      const url = document.getElementById('supaUrl').value.trim().replace(/\/$/, '');
+      const key = document.getElementById('supaKey').value.trim();
+      const errEl = document.getElementById('loginError');
+      errEl.textContent = '';
+
+      if (!url || !key) { errEl.textContent = 'Both fields required.'; return; }
+
+      try {
+        const res = await fetch(`${url}/rest/v1/feedback?select=id&limit=1`, {
+          headers: {
+            'apikey': key,
+            'Authorization': `Bearer ${key}`,
+          },
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        supabaseUrl = url;
+        supabaseKey = key;
+        localStorage.setItem('hackr_admin', JSON.stringify({ url, key }));
+        document.getElementById('loginSection').style.display = 'none';
+        document.getElementById('mainContent').style.display = 'block';
+        loadFeedback();
+      } catch (e) {
+        errEl.textContent = 'Connection failed: ' + e.message;
+      }
+    }
+
+    async function supaFetch(path, options = {}) {
+      const res = await fetch(`${supabaseUrl}/rest/v1/${path}`, {
+        headers: {
+          'apikey': supabaseKey,
+          'Authorization': `Bearer ${supabaseKey}`,
+          'Content-Type': 'application/json',
+          'Prefer': options.prefer || 'return=representation',
+          ...options.headers,
+        },
+        method: options.method || 'GET',
+        body: options.body ? JSON.stringify(options.body) : undefined,
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    }
+
+    async function loadFeedback() {
+      try {
+        allFeedback = await supaFetch('feedback?order=created_at.desc');
+        updateStats();
+        renderTable();
+      } catch (e) {
+        console.error('Load failed:', e);
+      }
+    }
+
+    function updateStats() {
+      document.getElementById('statTotal').textContent = allFeedback.length;
+      document.getElementById('statNew').textContent = allFeedback.filter(f => f.status === 'new').length;
+      document.getElementById('statRead').textContent = allFeedback.filter(f => f.status === 'read').length;
+      document.getElementById('statResolved').textContent = allFeedback.filter(f => f.status === 'resolved').length;
+    }
+
+    function setFilter(filter, btn) {
+      currentFilter = filter;
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderTable();
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('feedbackBody');
+      const empty = document.getElementById('emptyState');
+      const filtered = currentFilter === 'all' ? allFeedback : allFeedback.filter(f => f.status === currentFilter);
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        empty.style.display = 'block';
+        return;
+      }
+      empty.style.display = 'none';
+
+      tbody.innerHTML = filtered.map(f => `
+        <tr>
+          <td style="white-space:nowrap;color:#888;">${new Date(f.created_at).toLocaleDateString('tr-TR')} ${new Date(f.created_at).toLocaleTimeString('tr-TR', {hour:'2-digit',minute:'2-digit'})}</td>
+          <td style="color:#00d4ff;">${esc(f.username || 'Anonymous')}</td>
+          <td style="font-weight:bold;">${esc(f.subject)}</td>
+          <td class="msg-preview" title="${esc(f.message)}">${esc(f.message)}</td>
+          <td style="color:#888;font-size:11px;">${esc(f.device_info || '-')} v${esc(f.app_version || '-')}</td>
+          <td><span class="status-badge status-${f.status}">${f.status}</span></td>
+          <td style="white-space:nowrap;">
+            ${f.status === 'new' ? `<button class="action-btn" onclick="updateStatus('${f.id}','read')">Mark Read</button>` : ''}
+            ${f.status !== 'resolved' ? `<button class="action-btn" onclick="updateStatus('${f.id}','resolved')">Resolve</button>` : ''}
+            ${f.status !== 'dismissed' ? `<button class="action-btn" onclick="updateStatus('${f.id}','dismissed')">Dismiss</button>` : ''}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function updateStatus(id, status) {
+      try {
+        await supaFetch(`feedback?id=eq.${id}`, {
+          method: 'PATCH',
+          body: { status, updated_at: new Date().toISOString() },
+        });
+        const item = allFeedback.find(f => f.id === id);
+        if (item) item.status = status;
+        updateStats();
+        renderTable();
+      } catch (e) {
+        alert('Update failed: ' + e.message);
+      }
+    }
+
+    function esc(str) {
+      const div = document.createElement('div');
+      div.textContent = str || '';
+      return div.innerHTML;
+    }
+  </script>
+</body>
+</html>
